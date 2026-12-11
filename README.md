@@ -6,7 +6,7 @@ My portfolio website built using NextJS & majorly TailwindCSS
 - TailwindCSS - [https://tailwindcss.com/](https://tailwindcss.com/)
 - HeadlessUI - [https://headlessui.com/](https://headlessui.com/)
 - SwiperJS - [https://swiperjs.com/](https://swiperjs.com/)
-- SendGrid - [https://sendgrid.com/](https://sendgrid.com/)
+- Resend - [https://resend.com/](https://resend.com/)
 
 # Design
 - I followed design inspiration from [Akhil T J Portfolio Mockup Design <img src="https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/skills/figma-colored.svg" width="36" height="36" alt="Figma" />](https://www.figma.com/community/file/1006095821656678611) 
