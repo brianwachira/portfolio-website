@@ -1,9 +1,10 @@
 import { Dialog, Transition } from "@headlessui/react";
-import React, { Fragment, useState } from "react";
+import React, { Fragment, useRef, useState } from "react";
 
 const SectionContact = () => {
 	const [isOpen, setIsOpen] = useState(false);
 	const [isLoading, setIsLoading] = useState(false);
+	const submission = useRef<{ content: string; id: string }>();
 
 	const startLoading = () => setIsLoading(true);
 
@@ -17,49 +18,40 @@ const SectionContact = () => {
 		setIsOpen(true);
 	}
 
-	const handleOnSubmit = (event: React.SyntheticEvent) => {
+	const handleOnSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
-
-		const target = event.target as typeof event.target & {
-			name: { value: string };
-			email: { value: string };
-			message: { value: string };
-		};
-		const name = target.name.value;
-		const email = target.email.value;
-		const message = target.message.value;
-
+		const form = event.currentTarget;
+		const fields = new FormData(form);
 		const payload = {
-			name,
-			email,
-			message,
+			name: fields.get("name"),
+			email: fields.get("email"),
+			message: fields.get("message"),
 		};
 
-		// set loading as true.
 		startLoading();
-
-		fetch("/api/contact", {
-			method: "POST",
-			body: JSON.stringify(payload),
-		})
-			.then((response) => response.json())
-			.then((data) => {
-				openModal();
-
-				// Set loading as false.
-				stopLoading();
-
-				// reset values
-				target.name.value= ""
-				target.email.value = ""
-				target.message.value = ""
-			})
-			.catch((error) => {
-				alert(error);
-
-				// Set loading as false.
-				stopLoading();
+		try {
+			const content = JSON.stringify(payload);
+			if (submission.current?.content !== content) {
+				submission.current = { content, id: globalThis.crypto?.randomUUID?.() ?? "" };
+			}
+			const response = await fetch("/api/contact", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ ...payload, submissionId: submission.current.id }),
 			});
+
+			if (!response.ok) {
+				throw new Error("Your message could not be sent. Please try again.");
+			}
+
+			submission.current = undefined;
+			form.reset();
+			openModal();
+		} catch {
+			alert("Your message could not be sent. Please try again.");
+		} finally {
+			stopLoading();
+		}
 	};
 	return (
 		<section
